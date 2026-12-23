@@ -4,6 +4,8 @@
 
 **离线优先架构**：Chrome / 代理客户端 / 安卓镜像 / WhiteSur 主题 / DeepSeek Harness 在**做盘时**预下载打进 U 盘——目标机器**没有网络也能装出全部组件**，梯子是可选能力而非装机前提（做盘时没抓全的资产才走"补装"兜底）。
 
+**离线资产随仓库分发**：`assets.split/` 内含全部预取资产（379MB，切成 <90MB 分卷以符合 GitHub 单文件限制）。克隆仓库后 `build_iso.sh` 会自动调用 `scripts/unpack_assets.sh` 还原；也可直接 `bash scripts/fetch_assets.sh` 重新抓取最新版。当前清单：✅ Chrome 145M / ✅ DSH 全量前缀 193M / ✅ Node 24 / ✅ WhiteSur 主题×3 / ✅ Waydroid 客户端；⚠️ Clash Verge / v2rayA / 安卓镜像走首启在线兜底（GitHub 大文件或 OTA 动态分发，无法做盘时直链）。
+
 面向 2013–2018 年的低配旧笔记本设计，目标是**批量修复这一大类机器**，也可发布到开源社区供更多人使用。
 
 ## 装完的系统有什么
