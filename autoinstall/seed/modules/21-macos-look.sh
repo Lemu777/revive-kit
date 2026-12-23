@@ -31,11 +31,19 @@ load_theme() { # $1=asset文件名 $2=工作目录名
 if load_theme whitesur-gtk.tar.gz WhiteSur-gtk-theme &&
    load_theme whitesur-icons.tar.gz WhiteSur-icon-theme; then
   log "主题源就绪（离线优先），安装中…"
-  (cd /tmp/ws/WhiteSur-gtk-theme && sh install.sh -t all >/dev/null 2>&1) || log "GTK 主题安装返回非零（继续）"
-  (cd /tmp/ws/WhiteSur-icon-theme && sh install.sh >/dev/null 2>&1) || log "图标主题安装返回非零（继续）"
+  (cd /tmp/ws/WhiteSur-gtk-theme && sh install.sh -t all >/tmp/ws/gtk-install.log 2>&1) ||
+    { log "GTK 主题安装返回非零，尾部日志: $(tail -2 /tmp/ws/gtk-install.log 2>/dev/null | tr '\n' ' ')"; }
+  (cd /tmp/ws/WhiteSur-icon-theme && sh install.sh >/tmp/ws/icon-install.log 2>&1) ||
+    { log "图标主题安装返回非零，尾部日志: $(tail -2 /tmp/ws/icon-install.log 2>/dev/null | tr '\n' ' ')"; }
   load_theme whitesur-cursors.tar.gz WhiteSur-cursors &&
     (cd /tmp/ws/WhiteSur-cursors && sh install.sh >/dev/null 2>&1) || true
-  THEME_OK=1
+  # 以产物为准判定成败（install.sh 返回值不可靠）
+  if ls /usr/share/themes/WhiteSur* >/dev/null 2>&1; then
+    THEME_OK=1; log "主题产物已就位 /usr/share/themes/WhiteSur*"
+  else
+    say "主题未产出 → 运行 olp-retry-deferred 补装"
+    THEME_OK=0
+  fi
 else
   say "WhiteSur 主题不可得（离线资产缺失且网络失败）→ 运行 olp-retry-deferred 补装"
   THEME_OK=0
