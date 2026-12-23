@@ -9,6 +9,12 @@ mkdir -p "$A/chrome" "$A/proxy" "$A/waydroid" "$A/themes" "$A/dsh"
 MAN="$A/manifest.txt"
 : > "$MAN"
 log() { echo "[assets] $*" >&2; echo "[assets] $*" >> "$MAN"; }
+# OLP_NO_NET=1: 纯缓存模式（跳过一切网络下载，仅用已有资产重建 ISO）
+NET="${OLP_NO_NET:-0}"
+[ "$NET" = "1" ] && log "纯缓存模式（OLP_NO_NET=1），跳过网络下载"
+cand() { # $1=路径  → 有内容才参与
+  [ -s "$1" ]
+}
 
 ok() { log "✅ $1"; }
 fail() { log "❌ $1（首启将尝试在线/推迟）"; }
@@ -24,7 +30,7 @@ fi
 # ---------- 2. Clash Verge Rev（github release，校验体积防 stub） ----------
 VERGE="$A/proxy/clash-verge_amd64.deb"
 verge_ok() { [ -s "$VERGE" ] && [ "$(stat -f%z "$VERGE" 2>/dev/null || stat -c%s "$VERGE")" -gt $((50 * 1024 * 1024)) ]; }
-if ! verge_ok; then
+if ! verge_ok && [ "$NET" = "0" ]; then
   URL=$(curl -fsSL --max-time 20 https://api.github.com/repos/clash-verge-rev/clash-verge-rev/releases/latest 2>/dev/null \
         | grep -o 'https://[^"]*Clash\.Verge_[0-9.]*_amd64\.deb"' | head -1 | tr -d '"')
   [ -n "$URL" ] && curl -fL --retry 2 --max-time 900 -o "$VERGE" "$URL" 2>/dev/null || true
@@ -33,7 +39,7 @@ verge_ok && ok "Clash Verge deb ($(du -h "$VERGE" | awk '{print $1}'))" || { rm 
 
 # ---------- 3. v2rayA（资产名 installer_debian_x64_*） ----------
 V2A="$A/proxy/v2raya_amd64.deb"
-if [ ! -s "$V2A" ]; then
+if [ ! -s "$V2A" ] && [ "$NET" = "0" ]; then
   URL=$(curl -fsSL --max-time 20 https://api.github.com/repos/v2rayA/v2rayA/releases/latest 2>/dev/null \
         | grep -o 'https://[^"]*installer_debian_x64_[0-9.]*\.deb' | head -1)
   [ -n "$URL" ] && curl -fL --retry 2 --max-time 300 -o "$V2A" "$URL" 2>/dev/null || true
