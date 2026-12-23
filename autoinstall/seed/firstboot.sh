@@ -61,6 +61,7 @@ run() {
 [ -f /var/lib/olp/proxy.env ] && . /var/lib/olp/proxy.env
 run 10-hardware.sh     # CPU微码 + 独显驱动分支（保底亮屏）
 run 11-performance.sh  # 性能拉满（governor/turbo/GPU 最高档；安全范围内取最大值）
+run 12-kernel-tune.sh  # 内核级第一性原理优化（mitigations/watchdog/THP/BBR/readahead）
 run 20-desktop.sh      # Xfce + 中文字体 + fcitx5 + lightdm
 run 21-macos-look.sh   # WhiteSur 主题 + Plank Dock + 顶栏（macOS 风格）
 run 22-input-macos.sh  # 滚轮/触控板 macOS 手感 + 三指手势（可一键切回 Windows 手感）

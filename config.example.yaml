@@ -21,6 +21,12 @@ storage:
 input_style: macos           # macos=滚轮/触控板贴合 macOS + 三指手势
                              # windows=传统 Windows 手感（装完也可用 olp-input-mode mac|win 随时切）
 
+performance:
+  # CPU 漏洞缓解（Spectre/Meltdown 等）：
+  #   off = 满血性能（老 CPU 系统调用提速 5-30%；安全权衡见 docs/设计方案.md，默认推荐）
+  #   on  = 保守安全（内核漏洞缓解全开）
+  mitigations: off
+
 proxy:
   client: auto               # auto | clash-verge | v2raya（auto：内存<=2G 时用 v2raya）
   subscription: ""           # 订阅链接（Clash/v2ray 格式均可，留空则装完手动填）

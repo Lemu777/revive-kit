@@ -93,5 +93,5 @@ Terminal=false
 X-GNOME-Autostart-enabled=true
 EOF
 
-log "完成（主题=$THEME_OK，Dock=plank，登录后自动应用）"
+log "完成（主题=${THEME_OK}，Dock=plank，登录后自动应用）"
 exit 0

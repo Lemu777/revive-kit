@@ -8,7 +8,7 @@ log() { L="[22-input] $*"; echo "$L"; echo "$L" > /dev/ttyS0 2>/dev/null || true
 
 STYLE=$(awk '$1=="input_style:"{print $2; exit}' /root/olp/config.yaml 2>/dev/null || true)
 [ -n "$STYLE" ] || STYLE=macos
-log "输入风格: $STYLE（macos=贴合 macOS / windows=传统 Windows 手感）"
+log "输入风格: ${STYLE}（macos=贴合 macOS / windows=传统 Windows 手感）"
 
 apt-get install -y xserver-xorg-input-libinput touchegg >/dev/null 2>&1 || true
 
