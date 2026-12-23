@@ -1,0 +1,114 @@
+#cloud-config
+# olp-kit 无人值守安装配置（模板）
+# 构建时注入：@USERNAME@ @HOSTNAME@ @PASSWORD_HASH@ @LOCALE@ @KBD@ @TIMEZONE@
+# 分区前由种子分区里的 olp-early.sh 动态改写：文件系统(f2fs/ext4)、swap 大小、多盘交互
+autoinstall:
+  version: 1
+
+  locale: "@LOCALE@"
+  keyboard:
+    layout: "@KBD@"
+
+  # 早期命令：挂载种子（ISO 卷标 CIDATA）→ 跑 olp-early.sh（探测磁盘/决定 f2fs/防误抹）。
+  # subiquity 在 early-commands 之后会重新读取本文件，改写即生效。
+  # 任何失败都降级继续安装（模板默认值 ext4/2G 始终合法），绝不因种子问题中断安装。
+  early-commands:
+    - sh -c 'udevadm settle 2>/dev/null || true; D=""; for i in $(seq 1 15); do D=$(blkid -L CIDATA 2>/dev/null || blkid -L cidata 2>/dev/null || true); [ -n "$D" ] && break; sleep 1; done; mkdir -p /mnt/olpseed; mountpoint -q /mnt/olpseed || mount "$D" /mnt/olpseed 2>/dev/null || true; sh /mnt/olpseed/olp/olp-early.sh > /dev/ttyS0 2>&1 || true'
+
+  # 多块目标盘时由 olp-early.sh 改写为 [storage]，让用户亲手选盘（防误抹）
+  interactive-sections: []
+
+  identity:
+    username: "@USERNAME@"
+    password: '@PASSWORD_HASH@'
+    hostname: "@HOSTNAME@"
+
+  source:
+    id: ubuntu-server-minimal
+    search_drivers: false
+
+  # 分区方案（GPT；BIOS/UEFI 通吃）：
+  #   1M bios_grub + 512M ESP + 1G /boot(ext4，GRUB 只碰它) + swap + 根分区(剩余)
+  #   根分区默认 ext4；olp-early.sh 探测到闪存盘且 mkfs.f2fs 可用时改为 f2fs
+  #   （挂载选项 noatime,discard 对 ext4/f2fs 均有效）
+  #   match size: largest 由 subiquity 自动排除安装 U 盘
+  storage:
+    config:
+      - id: disk0
+        type: disk
+        ptable: gpt
+        match:
+          size: largest
+        wipe: superblock
+        grub_device: true
+        name: maindisk
+      - id: p_bios
+        type: partition
+        device: disk0
+        size: 1M
+        flag: bios_grub
+      - id: p_esp
+        type: partition
+        device: disk0
+        size: 512M
+        flag: boot
+      - id: p_boot
+        type: partition
+        device: disk0
+        size: 1G
+      - id: p_swap
+        type: partition
+        device: disk0
+        size: 2G
+      - id: p_root
+        type: partition
+        device: disk0
+        size: -1
+      - id: f_esp
+        type: format
+        fstype: fat32
+        volume: p_esp
+        label: ESP
+      - id: f_boot
+        type: format
+        fstype: ext4
+        volume: p_boot
+        label: olpboot
+      - id: f_swap
+        type: format
+        fstype: swap
+        volume: p_swap
+        label: olpswap
+      - id: f_root
+        type: format
+        fstype: ext4
+        volume: p_root
+        label: olproot
+      - id: m_esp
+        type: mount
+        device: f_esp
+        path: /boot/efi
+      - id: m_boot
+        type: mount
+        device: f_boot
+        path: /boot
+      - id: m_root
+        type: mount
+        device: f_root
+        path: /
+        options: noatime,discard
+      - id: m_swap
+        type: mount
+        device: f_swap
+        path: none
+
+  packages: []
+
+  # 安装收尾：把首启配置搬进目标系统 + 启用首启服务 + f2fs 时离线补 f2fs-tools
+  late-commands:
+    - sh -c 'set -e; udevadm settle 2>/dev/null || true; D=$(blkid -L CIDATA 2>/dev/null || blkid -L cidata 2>/dev/null); mkdir -p /mnt/olpseed; mountpoint -q /mnt/olpseed || mount "$D" /mnt/olpseed; cp -a /mnt/olpseed/olp /target/root/olp; cp /mnt/olpseed/olp/olp-firstboot.service /target/etc/systemd/system/; mkdir -p /target/etc/systemd/system/graphical.target.wants; ln -sf /etc/systemd/system/olp-firstboot.service /target/etc/systemd/system/graphical.target.wants/olp-firstboot.service; if grep -q " / f2fs " /target/etc/fstab; then chroot /target sh -c "dpkg -i /root/olp/pkg/*.deb" || true; fi; umount /mnt/olpseed || true'
+
+  # 目标系统的 cloud-config
+  user-data:
+    timezone: "@TIMEZONE@"
+    package_update: false

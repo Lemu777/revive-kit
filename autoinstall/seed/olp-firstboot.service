@@ -1,0 +1,16 @@
+[Unit]
+Description=olp-kit first-boot configuration (driver/desktop/proxy/PWA/android/etc.)
+After=graphical.target network-online.target
+Wants=network-online.target
+ConditionPathExists=!/var/lib/olp/firstboot.done
+
+[Service]
+Type=oneshot
+ExecStart=/bin/sh /root/olp/firstboot.sh
+RemainAfterExit=yes
+TimeoutStartSec=0
+StandardOutput=journal
+StandardError=journal
+
+[Install]
+WantedBy=graphical.target

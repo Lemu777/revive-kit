@@ -1,0 +1,44 @@
+# olp-kit 用户配置 —— 复制为 config.yaml 后按需修改；全部项都有默认值，可整个删掉用默认
+#
+#   cp config.example.yaml config.yaml && $EDITOR config.yaml
+
+user:
+  username: olp              # 登录用户名
+  password: olp123456        # 登录密码（制作时会加密写入安装配置；请务必改掉）
+  hostname: olp-laptop       # 主机名
+  timezone: Asia/Shanghai
+  locale: zh_CN.UTF-8
+  keyboard_layout: us        # 键盘布局（us = 美式）
+
+storage:
+  # 根分区文件系统：
+  #   auto = 目标盘是闪存(SSD/eMMC)用 f2fs，机械盘用 ext4（推荐）
+  #   f2fs = 强制 f2fs（工具缺失时仍会自动降级 ext4）
+  #   ext4 = 强制 ext4
+  filesystem: auto
+  swap_size: auto            # auto = min(内存, 4G)；或写死如 2G / 4G
+
+proxy:
+  client: auto               # auto | clash-verge | v2raya（auto：内存<=2G 时用 v2raya）
+  subscription: ""           # 订阅链接（Clash/v2ray 格式均可，留空则装完手动填）
+
+pwa:
+  # 自动生成的桌面“应用”（Chrome 独立窗口，无地址栏）
+  - name: 飞书
+    url: https://applink.feishu.cn/client/login
+  - name: 腾讯文档
+    url: https://docs.qq.com
+  - name: Google Docs
+    url: https://docs.google.com
+
+office: libreoffice          # libreoffice（已拍板默认）
+
+android: waydroid            # waydroid（已拍板，仅此方案）
+
+wine: true                   # 是否安装 wine + winetricks
+
+dsh:
+  # 桌面版 DeepSeek Harness
+  mode: npm                  # npm = 官方CLI + dsh web 常驻 + Chrome 应用窗口（默认）
+                             # deb  = 官方桌面包（需填 desktop_url，官方发布后可用）
+  desktop_url: ""            # 可选：官方 Linux 桌面包（.deb / AppImage）下载地址

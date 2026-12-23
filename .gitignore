@@ -1,0 +1,14 @@
+# 构建产物与本地环境（不入库）
+cache/
+build/
+.conda/
+.mamba/
+.brew/
+.home/
+.local/
+.qemu/
+config.yaml
+
+# 系统
+.DS_Store
+*.log
