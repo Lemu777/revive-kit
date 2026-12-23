@@ -72,6 +72,12 @@ awk -v u="$USER_NAME" -v h="$HOSTNAME_" -v p="$PASS_HASH" \
 
 printf 'instance-id: olp-001\nlocal-hostname: %s\n' "$HOSTNAME_" > "$SEED/meta-data"
 
+# ---------- 2.4 资产还原（克隆仓库后无 assets/ 时，从 assets.split/ 卷还原） ----------
+if [ ! -d "$ROOT/assets" ] && [ -d "$ROOT/assets.split" ]; then
+  log "从 assets.split/ 还原离线资产…"
+  bash "$ROOT/scripts/unpack_assets.sh"
+fi
+
 # ---------- 2.5 构建期资产预取（离线优先：Chrome/代理/安卓镜像/主题/DSH 打进 ISO） ----------
 log "预取离线资产（已缓存的跳过）…"
 bash "$ROOT/scripts/fetch_assets.sh" 2>/dev/null | grep -E '✅|❌' || true

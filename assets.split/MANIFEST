@@ -1,0 +1,13 @@
+single|./proxy/v2raya_amd64.deb|/Users/lemuwang/Documents/deepseek-harness/default-workspace/olp-kit/assets.split/./proxy/v2raya_amd64.deb
+chunk|./dsh/dsh-global.tar.gz|/Users/lemuwang/Documents/deepseek-harness/default-workspace/olp-kit/assets.split/f-047f8167361cfa2b5fdf94d99b4ea5b4.part-00|f-047f8167361cfa2b5fdf94d99b4ea5b4.part-00
+chunk|./dsh/dsh-global.tar.gz|/Users/lemuwang/Documents/deepseek-harness/default-workspace/olp-kit/assets.split/f-047f8167361cfa2b5fdf94d99b4ea5b4.part-01|f-047f8167361cfa2b5fdf94d99b4ea5b4.part-01
+chunk|./dsh/dsh-global.tar.gz|/Users/lemuwang/Documents/deepseek-harness/default-workspace/olp-kit/assets.split/f-047f8167361cfa2b5fdf94d99b4ea5b4.part-02|f-047f8167361cfa2b5fdf94d99b4ea5b4.part-02
+[split] chunked: ./dsh/dsh-global.tar.gz (199895434 bytes → 3 卷)
+single|./dsh/node-v24.22.3-linux-x64.tar.xz|/Users/lemuwang/Documents/deepseek-harness/default-workspace/olp-kit/assets.split/./dsh/node-v24.22.3-linux-x64.tar.xz
+single|./waydroid/waydroid_all.deb|/Users/lemuwang/Documents/deepseek-harness/default-workspace/olp-kit/assets.split/./waydroid/waydroid_all.deb
+chunk|./chrome/google-chrome-stable_current_amd64.deb|/Users/lemuwang/Documents/deepseek-harness/default-workspace/olp-kit/assets.split/f-8964ec3672256d15bf228aa7f86f9fb1.part-00|f-8964ec3672256d15bf228aa7f86f9fb1.part-00
+chunk|./chrome/google-chrome-stable_current_amd64.deb|/Users/lemuwang/Documents/deepseek-harness/default-workspace/olp-kit/assets.split/f-8964ec3672256d15bf228aa7f86f9fb1.part-01|f-8964ec3672256d15bf228aa7f86f9fb1.part-01
+[split] chunked: ./chrome/google-chrome-stable_current_amd64.deb (151773312 bytes → 2 卷)
+single|./themes/whitesur-gtk.tar.gz|/Users/lemuwang/Documents/deepseek-harness/default-workspace/olp-kit/assets.split/./themes/whitesur-gtk.tar.gz
+single|./themes/whitesur-icons.tar.gz|/Users/lemuwang/Documents/deepseek-harness/default-workspace/olp-kit/assets.split/./themes/whitesur-icons.tar.gz
+single|./themes/whitesur-cursors.tar.gz|/Users/lemuwang/Documents/deepseek-harness/default-workspace/olp-kit/assets.split/./themes/whitesur-cursors.tar.gz

@@ -21,23 +21,24 @@ if [ ! -s "$CHROME" ]; then
 fi
 [ -s "$CHROME" ] && ok "Chrome deb ($(du -h "$CHROME" | awk '{print $1}'))" || fail "Chrome deb"
 
-# ---------- 2. Clash Verge Rev（github release，尽力而为） ----------
+# ---------- 2. Clash Verge Rev（github release，校验体积防 stub） ----------
 VERGE="$A/proxy/clash-verge_amd64.deb"
-if [ ! -s "$VERGE" ]; then
+verge_ok() { [ -s "$VERGE" ] && [ "$(stat -f%z "$VERGE" 2>/dev/null || stat -c%s "$VERGE")" -gt $((50 * 1024 * 1024)) ]; }
+if ! verge_ok; then
   URL=$(curl -fsSL --max-time 20 https://api.github.com/repos/clash-verge-rev/clash-verge-rev/releases/latest 2>/dev/null \
-        | grep -o 'https://[^"]*Clash\.Verge_[0-9.]*_amd64\.deb' | head -1)
-  [ -n "$URL" ] && curl -fL --retry 2 --max-time 600 -o "$VERGE" "$URL" 2>/dev/null || true
+        | grep -o 'https://[^"]*Clash\.Verge_[0-9.]*_amd64\.deb"' | head -1 | tr -d '"')
+  [ -n "$URL" ] && curl -fL --retry 2 --max-time 900 -o "$VERGE" "$URL" 2>/dev/null || true
 fi
-[ -s "$VERGE" ] && ok "Clash Verge deb ($(du -h "$VERGE" | awk '{print $1}'))" || fail "Clash Verge deb"
+verge_ok && ok "Clash Verge deb ($(du -h "$VERGE" | awk '{print $1}'))" || { rm -f "$VERGE"; fail "Clash Verge deb"; }
 
-# ---------- 3. v2rayA + 内核（github release，尽力而为） ----------
+# ---------- 3. v2rayA（资产名 installer_debian_x64_*） ----------
 V2A="$A/proxy/v2raya_amd64.deb"
 if [ ! -s "$V2A" ]; then
   URL=$(curl -fsSL --max-time 20 https://api.github.com/repos/v2rayA/v2rayA/releases/latest 2>/dev/null \
-        | grep -o 'https://[^"]*installer_debian_amd64\.deb' | head -1)
+        | grep -o 'https://[^"]*installer_debian_x64_[0-9.]*\.deb' | head -1)
   [ -n "$URL" ] && curl -fL --retry 2 --max-time 300 -o "$V2A" "$URL" 2>/dev/null || true
 fi
-[ -s "$V2A" ] && ok "v2rayA deb" || fail "v2rayA deb"
+[ -s "$V2A" ] && ok "v2rayA deb ($(du -h "$V2A" | awk '{print $1}'))" || fail "v2rayA deb"
 
 # ---------- 4. Waydroid 客户端（清华 Debian 池，实测可达） ----------
 WD="$A/waydroid/waydroid_all.deb"
@@ -47,25 +48,22 @@ if [ ! -s "$WD" ]; then
 fi
 [ -s "$WD" ] && ok "Waydroid 客户端 deb" || fail "Waydroid 客户端 deb"
 
-# ---------- 5. Waydroid 安卓镜像（sourceforge OTA，尽力而为，约700MB） ----------
-for img in system vendor; do
-  F="$A/waydroid/${img}.img"
-  if [ ! -s "$F" ]; then
-    # 官方 lineage 镜像（x86_64 vanilla）；镜像地址随版本变化，取当前官方链接
-    curl -fL --retry 2 --max-time 1800 -o "$F" \
-      "https://downloads.sourceforge.net/project/waydroid/images/system/lineage/waydroid_x86_64/${img}.img" 2>/dev/null || true
-    # 校验疑似 HTML 报错页
-    [ -s "$F" ] && file "$F" | grep -qi 'html\|text' && rm -f "$F"
-  fi
-  [ -s "$F" ] && ok "安卓 ${img}.img ($(du -h "$F" | awk '{print $1}'))" || fail "安卓 ${img}.img"
-done
+# ---------- 5. Waydroid 安卓镜像（OTA 动态重定向，无法直链 → 首启在线 init，已文档化） ----------
+log "注: 安卓镜像走 OTA 动态分发，无法做盘时直链抓取 → 首启 waydroid init 在线下载（约700MB）"
 
-# ---------- 6. WhiteSur 主题全家桶（codeload 源码通道，实测可达） ----------
+# ---------- 6. WhiteSur 主题全家桶（codeload 源码通道；默认分支 master/main 自适应） ----------
 fetch_repo() { # $1=repo $2=save-name
   local F="$A/themes/$2.tar.gz"
   [ -s "$F" ] && return 0
-  curl -fL --retry 3 --max-time 300 -o "$F" \
-    "https://codeload.github.com/$1/tar.gz/refs/heads/main" 2>/dev/null || return 1
+  for b in master main; do
+    if curl -fL --retry 3 --max-time 300 -o "$F" \
+         "https://codeload.github.com/$1/tar.gz/refs/heads/$b" 2>/dev/null; then
+      # 校验是 gzip 而非 404 HTML
+      file "$F" | grep -qi 'gzip' && return 0
+      rm -f "$F"
+    fi
+  done
+  return 1
 }
 fetch_repo vinceliuice/WhiteSur-gtk-theme whitesur-gtk && ok "WhiteSur GTK 主题" || fail "WhiteSur GTK 主题"
 fetch_repo vinceliuice/WhiteSur-icon-theme whitesur-icons && ok "WhiteSur 图标" || fail "WhiteSur 图标"
