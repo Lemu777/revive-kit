@@ -18,6 +18,9 @@ storage:
   filesystem: auto
   swap_size: auto            # auto = min(内存, 4G)；或写死如 2G / 4G
 
+input_style: macos           # macos=滚轮/触控板贴合 macOS + 三指手势
+                             # windows=传统 Windows 手感（装完也可用 olp-input-mode mac|win 随时切）
+
 proxy:
   client: auto               # auto | clash-verge | v2raya（auto：内存<=2G 时用 v2raya）
   subscription: ""           # 订阅链接（Clash/v2ray 格式均可，留空则装完手动填）

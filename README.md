@@ -10,6 +10,7 @@
 | ---- | ---- |
 | 轻量日常桌面 | Ubuntu 24.04 LTS + Xfce（支持到 2029 年） |
 | **macOS 风格界面** | WhiteSur 主题全家桶（GTK/图标/光标/窗口按钮居左）+ Plank 底部 Dock + 顶栏，登录自动应用 |
+| **macOS 手感输入** | 滚轮/触控板自然滚动 + 轻点即点按 + 三指手势（显示桌面/切工作区），`olp-input-mode mac\|win` 一键切回 Windows 手感 |
 | 中文环境 | fcitx5 输入法 + Noto CJK 字体，开箱即用 |
 | 挂梯子 | Clash Verge Rev（内存 ≤2GB 自动换 v2rayA），订阅一键导入 |
 | **组件补装** | 配好梯子后一键补齐被网络推迟的组件（Chrome/代理/安卓镜像/DSH/主题） |
