@@ -70,7 +70,7 @@ for f in build/iso-release/*.part-* build/iso-release/SHA256SUMS; do
       -X POST -H "Authorization: Basic $AUTH" \
       -H "Content-Type: application/octet-stream" \
       "https://uploads.github.com/repos/$REPO/releases/$RID/assets?name=$name" \
-      --data-binary @"$f")
+      --upload-file "$f")   # -T 流式上传（--data-binary 会把大文件整体载入内存）
     if [ "$code" = "201" ]; then ok=1; log "✅ $name"; break; fi
     log "  HTTP ${code}，30 秒后重试"; sleep 30
   done
