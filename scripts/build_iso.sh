@@ -72,6 +72,18 @@ awk -v u="$USER_NAME" -v h="$HOSTNAME_" -v p="$PASS_HASH" \
 
 printf 'instance-id: olp-001\nlocal-hostname: %s\n' "$HOSTNAME_" > "$SEED/meta-data"
 
+# ---------- 2.5 构建期资产预取（离线优先：Chrome/代理/安卓镜像/主题/DSH 打进 ISO） ----------
+log "预取离线资产（已缓存的跳过）…"
+bash "$ROOT/scripts/fetch_assets.sh" 2>/dev/null | grep -E '✅|❌' || true
+if [ -d "$ROOT/assets" ]; then
+  mkdir -p "$SEED/olp/assets"
+  cp -R -p "$ROOT/assets/chrome" "$ROOT/assets/proxy" "$ROOT/assets/waydroid" \
+         "$ROOT/assets/themes" "$ROOT/assets/dsh" "$SEED/olp/assets/" 2>/dev/null || true
+  cp "$ROOT/assets/manifest.txt" "$SEED/olp/assets/" 2>/dev/null || true
+  ASSET_MB=$(du -sm "$SEED/olp/assets" 2>/dev/null | awk '{print $1}')
+  log "离线资产已打入 ISO: ${ASSET_MB:-0}MB"
+fi
+
 # ---------- 3. 首启脚本 + f2fs-tools 离线包 ----------
 cp "$ROOT/autoinstall/early/olp-early.sh" "$SEED/olp/"
 chmod +x "$SEED/olp/olp-early.sh"

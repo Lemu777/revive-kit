@@ -37,45 +37,24 @@ EOF
   log "桌面包安装失败，降级 npm 轨道"
 fi
 
-# ---------- 轨道B（默认）：npm 官方 CLI ----------
-# Node 版本要求: ^24.22.3 || >=26.13.1（engines），系统自带 node 18 不满足
-NODE_VER=24.22.3
-node_ok=0
-if command -v node >/dev/null 2>&1; then
-  v=$(node -v 2>/dev/null | tr -d 'v')
-  maj=${v%%.*}; rest=${v#*.}; min=${rest%%.*}
-  case "$maj" in ''|*[!0-9]*) maj=0 ;; esac
-  case "$min" in ''|*[!0-9]*) min=0 ;; esac
-  if { [ "$maj" -eq 24 ] && [ "$min" -ge 22 ]; } || [ "$maj" -ge 26 ]; then
-    # 排除 25.x（不在 engines 范围）
-    if [ "$maj" -ne 25 ]; then node_ok=1; fi
-  fi
-fi
-
-if [ "$node_ok" = 0 ]; then
-  log "安装官方 Node v${NODE_VER}…"
-  rm -f /tmp/node.tar.xz
-  for base in https://npmmirror.com/mirrors/node https://nodejs.org/dist; do
-    curl -fL --max-time 600 -o /tmp/node.tar.xz "$base/v$NODE_VER/node-v$NODE_VER-linux-x64.tar.xz" 2>/dev/null && break
-  done
-  if [ ! -s /tmp/node.tar.xz ]; then
-    log "Node 下载失败 → DSH 跳过（联网后可手动重跑: sh /root/olp/modules/80-dsh.sh）"
-    exit 0
-  fi
-  mkdir -p /opt/node
-  tar -xJf /tmp/node.tar.xz -C /opt/node --strip-components=1 || { log "Node 解压失败"; exit 0; }
+# ---------- 轨道B（默认）：离线优先（构建时打进 ISO 的 Node + DSH 全量前缀） ----------
+ASSETS=/root/olp/assets/dsh
+# 1) 离线路径：解开 Node + DSH 前缀到 /usr/local（0 网络、0 编译）
+if [ -s "$ASSETS/node-v24.22.3-linux-x64.tar.xz" ] && [ -s "$ASSETS/dsh-global.tar.gz" ] &&
+   ! command -v dsh >/dev/null 2>&1; then
+  log "离线安装 Node + DeepSeek Harness…"
+  tar -xJf "$ASSETS/node-v24.22.3-linux-x64.tar.xz" -C /opt/node --strip-components=1 2>/dev/null ||
+    { mkdir -p /opt/node && tar -xJf "$ASSETS/node-v24.22.3-linux-x64.tar.xz" -C /opt/node --strip-components=1; }
   ln -sf /opt/node/bin/node /usr/local/bin/node
   ln -sf /opt/node/bin/npm /usr/local/bin/npm
   ln -sf /opt/node/bin/npx /usr/local/bin/npx
-  rm -f /tmp/node.tar.xz
+  # DSH 前缀整体展开（bin/dsh + lib/node_modules 全量）
+  (cd /usr/local && tar -xzf "$ASSETS/dsh-global.tar.gz") || log "DSH 前缀展开失败"
+  chmod +x /usr/local/bin/dsh 2>/dev/null || true
 fi
-log "node: $(node -v 2>/dev/null || echo '?')"
 
-# 安装 DSH CLI
-# 关键：该包所有已发布版本都是 prerelease（0.3.0-rc.x），npm 对裸包名按语义范围
-# `*` 解析，而 `*` 不匹配 prerelease → 秒报 ETARGET；必须显式 @latest 标签。
-# npmmirror 未同步此包（返回空版本）→ 只用官方源，并设超时防止长时间挂起。
-if ! command -v dsh >/dev/null 2>&1; then
+# 2) 在线兜底：官方 Node 24 → npm 官方源（prerelease 必须显式 @latest）
+if ! command -v dsh >/dev/null 2>&1 && ! [ -x /usr/local/bin/dsh ]; then
   log "npm 官方源安装 @deepseek-ai/dsh@latest…"
   npm install -g @deepseek-ai/dsh@latest --no-audit --no-fund \
     --fetch-retries=2 --fetch-timeout=60000 \
@@ -108,7 +87,7 @@ for i in $(seq 1 90); do
   sleep 1
 done
 [ -n "$URL" ] || URL="http://127.0.0.1:55810"
-exec google-chrome --app="$URL" --class=DshDesktop \
+exec olp-chrome --app="$URL" --class=DshDesktop \
   --user-data-dir="$HOME/.config/chrome-dsh" >/dev/null 2>&1
 EOF
 chmod +x /usr/local/bin/olp-dsh

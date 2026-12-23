@@ -18,19 +18,28 @@ if [ "$client" = "auto" ]; then
   ram_kb=$(awk '/MemTotal/{print $2}' /proc/meminfo)
   if [ "$ram_kb" -le 2097152 ]; then client=v2raya; else client=clash-verge; fi
 fi
-log "选择客户端: $client"
+log "选择客户端: $client（梯子为可选能力，安装失败不影响系统其他功能）"
 
 install_verge() {
   log "安装 Clash Verge Rev…"
+  # 离线优先：构建时打进 ISO 的 deb
+  for deb in /root/olp/assets/proxy/clash-verge*.deb; do
+    if [ -s "$deb" ]; then
+      dpkg -i "$deb" >/dev/null 2>&1 && return 0
+      apt-get install -f -y >/dev/null 2>&1 || true
+      dpkg -i "$deb" >/dev/null 2>&1 && return 0
+      break
+    fi
+  done
+  # 在线兜底（GitHub release）
   url=""
   for i in 1 2 3; do
     url=$(curl -fsSL --max-time 20 https://api.github.com/repos/clash-verge-rev/clash-verge-rev/releases/latest 2>/dev/null \
-          | grep -o 'https://[^"]*amd64\.deb' | head -1)
+          | grep -o 'https://[^"]*Clash\.Verge_[0-9.]*_amd64\.deb' | head -1)
     [ -n "$url" ] && break
-    log "GitHub API 第${i}次查询失败（可能限流），5秒后重试…"
     sleep 5
   done
-  [ -n "$url" ] || { log "GitHub release 查询失败（网络/限流）"; return 1; }
+  [ -n "$url" ] || { log "Verge 获取失败"; return 1; }
   curl -fL --retry 2 --max-time 300 -o /tmp/verge.deb "$url" || { log "Verge deb 下载失败"; return 1; }
   apt-get install -y /tmp/verge.deb >/dev/null 2>&1 && return 0
   apt-get install -f -y >/dev/null 2>&1 || true
@@ -39,6 +48,13 @@ install_verge() {
 
 install_v2raya() {
   log "安装 v2rayA…"
+  # 离线优先
+  for deb in /root/olp/assets/proxy/v2raya*.deb; do
+    if [ -s "$deb" ]; then
+      dpkg -i "$deb" >/dev/null 2>&1 && { systemctl enable --now v2raya 2>/dev/null || true; return 0; }
+      break
+    fi
+  done
   curl -fsSL --max-time 30 https://apt.v2raya.org/key.pub 2>/dev/null \
     | gpg --dearmor -o /usr/share/keyrings/v2raya-archive-keyring.gpg 2>/dev/null || return 1
   echo "deb [signed-by=/usr/share/keyrings/v2raya-archive-keyring.gpg] https://apt.v2raya.org/ stable main" \

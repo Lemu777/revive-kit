@@ -2,6 +2,8 @@
 
 一条命令，把普通 U 盘做成「十年旧笔记本自动装机盘」：插上 → 开机选 USB → 全自动装完 → 首次开机自动配好桌面、中文、梯子、PWA、Wine、安卓应用、办公套件和 DeepSeek Harness。
 
+**离线优先架构**：Chrome / 代理客户端 / 安卓镜像 / WhiteSur 主题 / DeepSeek Harness 在**做盘时**预下载打进 U 盘——目标机器**没有网络也能装出全部组件**，梯子是可选能力而非装机前提（做盘时没抓全的资产才走"补装"兜底）。
+
 面向 2013–2018 年的低配旧笔记本设计，目标是**批量修复这一大类机器**，也可发布到开源社区供更多人使用。
 
 ## 装完的系统有什么
@@ -15,6 +17,7 @@
 | 挂梯子 | Clash Verge Rev（内存 ≤2GB 自动换 v2rayA），订阅一键导入 |
 | **组件补装** | 配好梯子后一键补齐被网络推迟的组件（Chrome/代理/安卓镜像/DSH/主题） |
 | PWA 应用 | Google Chrome（deb 非 snap）+ 配置清单自动生成桌面启动器 |
+| **WebGPU/GPU 优化** | Vulkan ICD + VA-API 硬解自动铺装；Chrome 统一启动器全开 GPU 参数（WebGPU/光栅化/零拷贝/不解屏蔽老卡） |
 | 轻度办公 | LibreOffice + 中文字体 |
 | 独显兼容 | Intel/AMD 开箱即用；N 卡按代际自动装 470/550 驱动，失败自动回退 nouveau，绝不黑屏 |
 | Wine | i386 多架构 + wine + winetricks + **DXVK / vkd3d 图形加速**（显卡有 Vulkan 就自动装，D3D→Vulkan 提升明显） |

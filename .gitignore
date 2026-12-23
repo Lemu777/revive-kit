@@ -1,6 +1,7 @@
 # 构建产物与本地环境（不入库）
 cache/
 build/
+assets/
 .conda/
 .mamba/
 .brew/

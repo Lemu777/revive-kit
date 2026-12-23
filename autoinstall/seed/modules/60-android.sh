@@ -28,34 +28,47 @@ if [ "$binder_ok" = 0 ]; then
 fi
 log "binder OK"
 
-# ---- 2. 安装 Waydroid 客户端（Ubuntu 官方源，国内可达） ----
+# ---- 2. 安装 Waydroid 客户端（离线优先：构建时打进 ISO 的 deb；Ubuntu 源兜底） ----
 if ! command -v waydroid >/dev/null 2>&1; then
-  log "apt 安装 waydroid（Ubuntu 源）…"
-  apt-get update >/dev/null 2>&1 || true
-  apt-get install -y waydroid >/dev/null 2>&1 || {
-    # 兜底：清华 Debian 池的独立 deb（纯 Python 包，架构无关）
-    log "apt 失败，尝试 Debian 池 deb…"
-    DEB_URL="https://mirrors.tuna.tsinghua.edu.cn/debian/pool/main/w/waydroid/waydroid_1.6.3%2Bds-3_all.deb"
-    curl -fL --max-time 60 -o /tmp/waydroid.deb "$DEB_URL" 2>/dev/null &&
-      apt-get install -y /tmp/waydroid.deb >/dev/null 2>&1 || true
-    rm -f /tmp/waydroid.deb
-  }
+  log "安装 waydroid 客户端…"
+  for deb in /root/olp/assets/waydroid/waydroid*.deb; do
+    if [ -s "$deb" ]; then
+      log "从离线资产安装 waydroid…"
+      dpkg -i "$deb" >/dev/null 2>&1 && break
+      apt-get install -f -y >/dev/null 2>&1 || true
+      dpkg -i "$deb" >/dev/null 2>&1 && break
+    fi
+  done
+  if ! command -v waydroid >/dev/null 2>&1; then
+    apt-get update >/dev/null 2>&1 || true
+    apt-get install -y waydroid >/dev/null 2>&1 || true
+  fi
 fi
 if ! command -v waydroid >/dev/null 2>&1; then
-  log "waydroid 客户端安装失败（网络原因，配好梯子后运行 olp-retry-deferred 补装）"
+  log "waydroid 客户端安装失败（离线资产缺失+网络失败）→ 运行 olp-retry-deferred"
   exit 0
 fi
 log "waydroid 客户端: $(waydroid --version 2>/dev/null | head -1)"
 
-# ---- 3. 会话依赖（weston 提供 X11 下的嵌套 Wayland 窗口） ----
+# ---- 3. 会话依赖（weston 提供 X11 下的嵌套 Wayland 窗口；apt 源国内可达） ----
 apt-get install -y weston lxc python3-requests 2>/dev/null || true
 systemctl enable --now waydroid-container 2>/dev/null || true
 
-# ---- 4. 初始化安卓镜像（镜像在 GitHub，国内需梯子；失败则推迟） ----
+# ---- 4. 初始化安卓镜像（离线优先：ISO 内置镜像 → 免网络 init） ----
+mkdir -p /var/lib/waydroid/images
+seeded=0
+for img in system vendor; do
+  if [ -s "/root/olp/assets/waydroid/${img}.img" ]; then
+    cp -f "/root/olp/assets/waydroid/${img}.img" "/var/lib/waydroid/images/${img}.img" && seeded=$((seeded + 1))
+  fi
+done
+if [ "$seeded" -gt 0 ]; then
+  log "离线安卓镜像就位（${seeded}/2 个卷）→ init 免网络"
+fi
 if [ ! -f /var/lib/waydroid/waydroid.cfg ]; then
-  log "waydroid init（下载安卓镜像，可能需要梯子）…"
+  log "waydroid init…"
   if ! waydroid init 2>&1 | tail -3; then
-    log "镜像下载失败 → 推迟。配好梯子后运行: olp-retry-deferred（或 sudo sh /root/olp/modules/60-android.sh）"
+    log "init 失败 → 运行 olp-retry-deferred（缺镜像时需网络）"
     exit 0
   fi
 fi

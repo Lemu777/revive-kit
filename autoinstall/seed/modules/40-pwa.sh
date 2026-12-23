@@ -12,21 +12,33 @@ HOME_DIR=$(getent passwd "$U" | cut -d: -f6)
 # ---- Chrome（带重试；dl.google.com 偶发被墙，失败则推迟） ----
 say() { echo "[40-pwa] $*" > /dev/ttyS0 2>/dev/null || true; }
 if ! command -v google-chrome >/dev/null 2>&1 && [ ! -x /usr/bin/google-chrome ]; then
-  log "下载 Google Chrome（最多3次）…"
-  ok=0
-  for i in 1 2 3; do
-    if curl -fL --retry 2 --connect-timeout 15 --max-time 300 \
-         -o /tmp/chrome.deb https://dl.google.com/linux/direct/google-chrome-stable_current_amd64.deb; then
-      apt-get install -y /tmp/chrome.deb >/dev/null 2>&1 && { ok=1; break; }
+  # 离线优先：构建时打进 ISO 的 Chrome deb（0 网络依赖）
+  installed=0
+  for deb in /root/olp/assets/chrome/google-chrome*.deb; do
+    if [ -s "$deb" ]; then
+      log "从离线资产安装 Chrome…"
+      dpkg -i "$deb" >/dev/null 2>&1 && installed=1 && break
       apt-get install -f -y >/dev/null 2>&1 || true
-      apt-get install -y /tmp/chrome.deb >/dev/null 2>&1 && { ok=1; break; }
+      dpkg -i "$deb" >/dev/null 2>&1 && installed=1 && break
     fi
-    log "第${i}次下载失败，10秒后重试…"
-    sleep 10
   done
-  rm -f /tmp/chrome.deb
-  if [ "$ok" = 0 ]; then
-    say "Chrome 下载失败（网络原因）→ PWA 推迟。配好梯子后运行: olp-retry-deferred"
+  # 在线兜底（dl.google.com，最多3次）
+  if [ "$installed" = 0 ]; then
+    log "离线资产缺失，在线下载 Chrome（最多3次）…"
+    for i in 1 2 3; do
+      if curl -fL --retry 2 --connect-timeout 15 --max-time 300 \
+           -o /tmp/chrome.deb https://dl.google.com/linux/direct/google-chrome-stable_current_amd64.deb; then
+        apt-get install -y /tmp/chrome.deb >/dev/null 2>&1 && { installed=1; break; }
+        apt-get install -f -y >/dev/null 2>&1 || true
+        apt-get install -y /tmp/chrome.deb >/dev/null 2>&1 && { installed=1; break; }
+      fi
+      log "第${i}次下载失败，10秒后重试…"
+      sleep 10
+    done
+    rm -f /tmp/chrome.deb
+  fi
+  if [ "$installed" = 0 ]; then
+    say "Chrome 未能安装（离线资产缺失+网络失败）→ 运行 olp-retry-deferred"
     exit 0
   fi
 fi
@@ -36,14 +48,51 @@ if ! command -v google-chrome >/dev/null 2>&1 && [ ! -x /usr/bin/google-chrome ]
 fi
 log "Chrome OK: $(google-chrome --version 2>/dev/null || true)"
 
-# Chrome 首次运行策略：不弹登录/同步引导
+# ---- GPU 栈：WebGPU(Vulkan ICD) + 视频硬解(VA-API) ----
+# WebGPU 走 Vulkan；老 Intel(Broadwell+) 有 ANV，NVIDIA/AMD 由各自驱动提供
+export DEBIAN_FRONTEND=noninteractive
+apt-get install -y libvulkan1 mesa-vulkan-drivers vulkan-tools \
+  i965-va-driver intel-media-va-driver vainfo >/dev/null 2>&1 || true
+if command -v vulkaninfo >/dev/null 2>&1 && timeout 15 vulkaninfo >/dev/null 2>&1; then
+  say "Vulkan ICD 就绪 → WebGPU 硬件后端可用"
+else
+  say "无硬件 Vulkan → WebGPU 自动落到软件后端（老集显正常现象）"
+fi
+VA=$(timeout 10 vainfo 2>/dev/null | grep -m1 'VA-API version' || true)
+[ -n "$VA" ] && say "VA-API 硬解就绪（${VA##*version: }）" || say "VA-API 不可用（无硬解，纯软解）"
+
+# ---- Chrome 统一启动器：WebGPU + GPU 调度优化参数（.desktop 全部指向它） ----
+cat > /usr/local/bin/olp-chrome <<'EOF'
+#!/bin/sh
+# olp-kit Chrome 启动器（GPU 全开参数，普通 google-chrome 调用自动继承）
+# - --enable-unsafe-webgpu: WebGPU API 全开（老版 Chrome 默认隐藏）
+# - --ignore-gpu-blocklist: 不因显卡型号老而禁用硬件加速（老本核心诉求）
+# - --enable-gpu-rasterization --enable-zero-copy: 光栅化/GPU上传走 GPU 调度
+# - VaapiVideoDecodeLinuxGL: Linux VA-API 视频硬解（i965/intel-media 双驱动覆盖）
+# - Vulkan 特性: ANGLE 用 Vulkan 后端供 WebGPU（失败自动回 GL，无副作用）
+exec /usr/bin/google-chrome \
+  --enable-unsafe-webgpu \
+  --ignore-gpu-blocklist \
+  --enable-gpu-rasterization \
+  --enable-zero-copy \
+  --enable-features=Vulkan,VaapiVideoDecodeLinuxGL \
+  "$@"
+EOF
+chmod +x /usr/local/bin/olp-chrome
+
+# 用户/系统级 .desktop 全部改走 olp-chrome（PWA 启动器在下方生成时引用）
+sed -i 's|Exec=/usr/bin/google-chrome|Exec=/usr/local/bin/olp-chrome|' \
+  /usr/share/applications/google-chrome.desktop 2>/dev/null || true
+
+# ---- Chrome 首次运行策略：不弹登录/同步引导 + 硬件加速强制开启 ----
 mkdir -p /etc/opt/chrome/policies/managed
 cat > /etc/opt/chrome/policies/managed/olp.json <<'EOF'
 {
   "BrowserSignin": 0,
   "DisableFirstRunUI": true,
   "HideWebStoreIcon": true,
-  "PasswordManagerEnabled": true
+  "HardwareAccelerationModeEnabled": true,
+  "WebRtcEventLogCollectionAllowed": false
 }
 EOF
 
@@ -75,7 +124,7 @@ Version=1.0
 Type=Application
 Name=$name
 Comment=PWA 应用（olp-kit 生成）
-Exec=/usr/bin/google-chrome --app="$url" --class=Pwa$count
+Exec=/usr/local/bin/olp-chrome --app="$url" --class=Pwa$count
 Terminal=false
 Categories=Network;
 EOF

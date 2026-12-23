@@ -9,7 +9,7 @@ say() { echo "[21-macos] $*" > /dev/ttyS0 2>/dev/null || true; }
 # ---- 1. Plank（macOS 式底部 Dock，apt 可达） ----
 apt-get install -y plank >/dev/null 2>&1 || log "plank 安装失败（跳过 Dock）"
 
-# ---- 2. WhiteSur 主题全家桶（GTK+XFWM+Plank / 图标 / 光标） ----
+# ---- 2. WhiteSur 主题全家桶（离线优先：构建时已打进 /root/olp/assets/themes） ----
 fetch() { # $1=仓库 $2=目标目录名
   [ -d "/tmp/ws/$2" ] && return 0
   curl -fL --retry 2 --connect-timeout 15 --max-time 180 \
@@ -19,18 +19,24 @@ fetch() { # $1=仓库 $2=目标目录名
   tar -xzf "/tmp/ws/$2.tar.gz" -C "/tmp/ws/$2" --strip-components=1 || return 1
 }
 mkdir -p /tmp/ws
-if fetch vinceliuice/WhiteSur-gtk WhiteSur-gtk &&
-   fetch vinceliuice/WhiteSur-icon-theme WhiteSur-icon-theme; then
-  log "主题源码下载 OK，安装中…"
-  (cd /tmp/ws/WhiteSur-gtk && sh install.sh -t all >/dev/null 2>&1) || log "GTK 主题安装返回非零（继续）"
+ASSETS=/root/olp/assets/themes
+load_theme() { # $1=asset文件名 $2=工作目录名
+  if [ -s "$ASSETS/$1" ]; then
+    mkdir -p "/tmp/ws/$2"
+    tar -xzf "$ASSETS/$1" -C "/tmp/ws/$2" --strip-components=1 2>/dev/null && return 0
+  fi
+  fetch "vinceliuice/$2" "$2"
+}
+if load_theme whitesur-gtk.tar.gz WhiteSur-gtk-theme &&
+   load_theme whitesur-icons.tar.gz WhiteSur-icon-theme; then
+  log "主题源就绪（离线优先），安装中…"
+  (cd /tmp/ws/WhiteSur-gtk-theme && sh install.sh -t all >/dev/null 2>&1) || log "GTK 主题安装返回非零（继续）"
   (cd /tmp/ws/WhiteSur-icon-theme && sh install.sh >/dev/null 2>&1) || log "图标主题安装返回非零（继续）"
-  # 光标（部分版本在图标仓库内，独立仓库做兜底）
-  if ! ls /usr/share/icons/WhiteSur* >/dev/null 2>&1; then log "图标主题未就位"; fi
-  fetch vinceliuice/WhiteSur-cursors WhiteSur-cursors &&
+  load_theme whitesur-cursors.tar.gz WhiteSur-cursors &&
     (cd /tmp/ws/WhiteSur-cursors && sh install.sh >/dev/null 2>&1) || true
   THEME_OK=1
 else
-  say "WhiteSur 主题下载失败（GitHub 源码通道）→ 外观推迟，运行 olp-retry-deferred 补装"
+  say "WhiteSur 主题不可得（离线资产缺失且网络失败）→ 运行 olp-retry-deferred 补装"
   THEME_OK=0
 fi
 
