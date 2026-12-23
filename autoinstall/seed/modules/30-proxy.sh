@@ -18,7 +18,7 @@ if [ "$client" = "auto" ]; then
   ram_kb=$(awk '/MemTotal/{print $2}' /proc/meminfo)
   if [ "$ram_kb" -le 2097152 ]; then client=v2raya; else client=clash-verge; fi
 fi
-log "选择客户端: $client（梯子为可选能力，安装失败不影响系统其他功能）"
+log "选择客户端: ${client}（梯子为可选能力，安装失败不影响系统其他功能）"
 
 install_verge() {
   log "安装 Clash Verge Rev…"

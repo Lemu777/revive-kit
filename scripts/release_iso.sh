@@ -27,7 +27,14 @@ for i in $(seq 1 180); do
   sleep 10
 done
 [ -f "$ISO" ] && [ "$(stat -f%z "$ISO" 2>/dev/null || stat -c%s "$ISO")" -gt 1000000000 ] || { log "ISO 未就绪"; exit 1; }
-log "ISO 就绪: $(du -h "$ISO" | awk '{print $1}')"
+# 防呆：确认 ISO 内含离线资产（/olp/assets 目录），避免把重建前的旧镜像发出去
+XR=$(command -v xorriso || echo ".local/bin/xorriso")
+if "$XR" -indev "$ISO" -find /olp/assets -type d 2>/dev/null | grep -q assets; then
+  log "ISO 含离线资产 ✅ ($(du -h "$ISO" | awk '{print $1}'))"
+else
+  log "ISO 不含 /olp/assets —— 这是重建前的旧镜像，中止发布"
+  exit 1
+fi
 
 # ---- 2. 分卷 + 校验 ----
 rm -rf build/iso-release && mkdir -p build/iso-release
@@ -58,14 +65,14 @@ for f in build/iso-release/*.part-* build/iso-release/SHA256SUMS; do
     "https://api.github.com/repos/$REPO/releases/assets/$(curl -fsS -H "Authorization: Basic $AUTH" "https://api.github.com/repos/$REPO/releases/$RID/assets?per_page=100" | python3 -c "import json,sys; d=json.load(sys.stdin); print(next((a['id'] for a in d if a['name']=='$name'), ''))" 2>/dev/null)" >/dev/null 2>&1 || true
   ok=0
   for i in 1 2 3 4 5; do
-    log "上传 $name（第${i}次，$(du -h "$f" | awk '{print $1}')）…"
+    log "上传 ${name}（第${i}次，$(du -h "$f" | awk '{print $1}')）…"
     code=$(curl -sS -o /tmp/up.json -w '%{http_code}' --max-time 7200 \
       -X POST -H "Authorization: Basic $AUTH" \
       -H "Content-Type: application/octet-stream" \
       "https://uploads.github.com/repos/$REPO/releases/$RID/assets?name=$name" \
       --data-binary @"$f")
     if [ "$code" = "201" ]; then ok=1; log "✅ $name"; break; fi
-    log "  HTTP $code，30 秒后重试"; sleep 30
+    log "  HTTP ${code}，30 秒后重试"; sleep 30
   done
   [ "$ok" = 1 ] || { log "❌ $name 上传失败"; exit 1; }
 done
