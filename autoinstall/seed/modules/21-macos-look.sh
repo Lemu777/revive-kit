@@ -6,8 +6,9 @@ export DEBIAN_FRONTEND=noninteractive
 log() { L="[21-macos] $*"; echo "$L"; echo "$L" > /dev/ttyS0 2>/dev/null || true; }
 say() { echo "[21-macos] $*" > /dev/ttyS0 2>/dev/null || true; }
 
-# ---- 1. Plank（macOS 式底部 Dock，apt 可达） ----
-apt-get install -y plank >/dev/null 2>&1 || log "plank 安装失败（跳过 Dock）"
+# ---- 1. Plank（macOS 式底部 Dock）+ WhiteSur 官方前置依赖（含 master 分支新增的 sassc） ----
+apt-get install -y plank gtk2-engines-murrine gnome-themes-extra sassc libsass1 >/dev/null 2>&1 || true
+command -v sassc >/dev/null 2>&1 || apt-get install -y sassc >/dev/null 2>&1 || log "警告: sassc 不可用（新版 WhiteSur 编译需要）"
 
 # ---- 2. WhiteSur 主题全家桶（离线优先：构建时已打进 /root/olp/assets/themes） ----
 fetch() { # $1=仓库 $2=目标目录名

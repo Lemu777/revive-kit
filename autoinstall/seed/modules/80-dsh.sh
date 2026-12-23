@@ -7,6 +7,7 @@ export DEBIAN_FRONTEND=noninteractive
 log() { L="[80-dsh] $*"; echo "$L"; echo "$L" > /dev/ttyS0 2>/dev/null || true; }
 
 CFG=/root/olp/config.yaml
+ROOTD=/root/olp
 mode=$(awk '$1=="mode:"{print $2; exit}' "$CFG" 2>/dev/null || true)
 [ -n "$mode" ] || mode=npm
 durl=$(awk '$1=="desktop_url:"{print $2; exit}' "$CFG" 2>/dev/null || true)

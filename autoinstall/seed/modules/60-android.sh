@@ -20,12 +20,28 @@ fi
 
 binder_ok=0
 { [ -e /dev/binder ] || [ -e /dev/binderfs ]; } && binder_ok=1
-grep -q 'CONFIG_ANDROID_BINDER_IPC=y' "$KCFG" 2>/dev/null && binder_ok=1
-[ -r /proc/config.gz ] && zcat /proc/config.gz 2>/dev/null | grep -q 'CONFIG_ANDROID_BINDER_IPC=y' && binder_ok=1
+grep -qE 'CONFIG_ANDROID_BINDER_IPC=[ym]' "$KCFG" 2>/dev/null && binder_ok=1
+[ -r /proc/config.gz ] && zcat /proc/config.gz 2>/dev/null | grep -q 'CONFIG_ANDROID_BINDER_IPC=[ym]' && binder_ok=1
 if [ "$binder_ok" = 0 ]; then
   log "内核无 binder 支持 → Waydroid 跳过（安卓需求暂无法满足，详见 docs/故障排查.md）"
   exit 0
 fi
+# binder 以模块(=m)编译时需手动加载；设备节点靠 binderfs 动态挂载提供
+modprobe binder_linux 2>/dev/null || true
+if [ ! -e /dev/binder ] && [ ! -e /dev/binderfs ]; then
+  mkdir -p /dev/binderfs
+  if mount -t binder binder /dev/binderfs 2>/dev/null; then
+    log "binderfs 已挂载（内核=模块态，动态提供 /dev/binder*）"
+    # 开机自动挂载
+    grep -q binderfs /etc/fstab 2>/dev/null ||
+      echo "binder  /dev/binderfs  binder  defaults  0  0" >> /etc/fstab
+  else
+    log "binderfs 挂载失败 → Waydroid 跳过（modprobe: $(modprobe binder_linux 2>&1 | head -1)）"
+    exit 0
+  fi
+fi
+# 重新判定（挂载后 /dev/binderfs/binder 出现）
+ls /dev/binder* /dev/binderfs/binder* >/dev/null 2>&1 || { log "挂载后仍无 binder 设备 → 跳过"; exit 0; }
 log "binder OK"
 
 # ---- 2. 安装 Waydroid 客户端（离线优先：构建时打进 ISO 的 deb；Ubuntu 源兜底） ----
