@@ -69,7 +69,7 @@ cat > /usr/local/bin/olp-retry-deferred <<'EOF'
 set -u
 export DEBIAN_FRONTEND=noninteractive
 echo "== olp-kit 组件补装 =="
-for m in 30-proxy.sh 40-pwa.sh 60-android.sh 80-dsh.sh; do
+for m in 21-macos-look.sh 30-proxy.sh 40-pwa.sh 50-wine.sh 60-android.sh 80-dsh.sh; do
   f="/root/olp/modules/$m"
   [ -f "$f" ] || continue
   echo "---- $m ----"

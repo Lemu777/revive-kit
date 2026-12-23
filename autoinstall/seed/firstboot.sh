@@ -62,6 +62,7 @@ run() {
 run 10-hardware.sh     # CPU微码 + 独显驱动分支（保底亮屏）
 run 11-performance.sh  # 性能拉满（governor/turbo/GPU 最高档；安全范围内取最大值）
 run 20-desktop.sh      # Xfce + 中文字体 + fcitx5 + lightdm
+run 21-macos-look.sh   # WhiteSur 主题 + Plank Dock + 顶栏（macOS 风格）
 run 30-proxy.sh        # 梯子客户端（Clash Verge Rev / v2rayA）+ 订阅
 run 40-pwa.sh          # Chrome + PWA 桌面启动器
 run 50-wine.sh         # wine + winetricks

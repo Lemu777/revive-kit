@@ -9,12 +9,14 @@
 | 能力 | 实现 |
 | ---- | ---- |
 | 轻量日常桌面 | Ubuntu 24.04 LTS + Xfce（支持到 2029 年） |
+| **macOS 风格界面** | WhiteSur 主题全家桶（GTK/图标/光标/窗口按钮居左）+ Plank 底部 Dock + 顶栏，登录自动应用 |
 | 中文环境 | fcitx5 输入法 + Noto CJK 字体，开箱即用 |
 | 挂梯子 | Clash Verge Rev（内存 ≤2GB 自动换 v2rayA），订阅一键导入 |
+| **组件补装** | 配好梯子后一键补齐被网络推迟的组件（Chrome/代理/安卓镜像/DSH/主题） |
 | PWA 应用 | Google Chrome（deb 非 snap）+ 配置清单自动生成桌面启动器 |
 | 轻度办公 | LibreOffice + 中文字体 |
 | 独显兼容 | Intel/AMD 开箱即用；N 卡按代际自动装 470/550 驱动，失败自动回退 nouveau，绝不黑屏 |
-| Wine | i386 多架构 + wine + winetricks |
+| Wine | i386 多架构 + wine + winetricks + **DXVK / vkd3d 图形加速**（显卡有 Vulkan 就自动装，D3D→Vulkan 提升明显） |
 | 安卓 App | Waydroid（无需 VT-x，老 CPU 可跑，含 ARM→x86 翻译） |
 | DeepSeek Harness | 官方 npm CLI + `dsh web` 常驻 + Chrome 应用窗口（桌面体验） |
 | F2FS | 闪存盘（SSD/eMMC）自动用 f2fs 根分区 + `noatime,discard`；机械盘用 ext4；`/boot` 固定 ext4 保开机 |
