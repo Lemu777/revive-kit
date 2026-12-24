@@ -20,7 +20,7 @@
 | **组件补装** | 配好梯子后一键补齐被网络推迟的组件（Chrome/代理/安卓镜像/DSH/主题） |
 | PWA 应用 | Google Chrome（deb 非 snap）+ 配置清单自动生成桌面启动器 |
 | **WebGPU/GPU 优化** | Vulkan ICD + VA-API 硬解自动铺装；Chrome 统一启动器全开 GPU 参数（WebGPU/光栅化/零拷贝/不解屏蔽老卡） |
-| 轻度办公 | LibreOffice + 中文字体 |
+| 轻度办公 | **Weave-Office**（Rust 全套：文档/表格/幻灯片/PDF/MD 单应用；LibreOffice 已按需求剔除，应急装回 `sudo apt install -y libreoffice`） |
 | 独显兼容 | Intel/AMD 开箱即用；N 卡按代际自动装 470/550 驱动，失败自动回退 nouveau，绝不黑屏 |
 | Wine | i386 多架构 + wine + winetricks + **DXVK / vkd3d 图形加速**（显卡有 Vulkan 就自动装，D3D→Vulkan 提升明显） |
 | 安卓 App | Waydroid（无需 VT-x，老 CPU 可跑，含 ARM→x86 翻译） |

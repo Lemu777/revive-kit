@@ -98,7 +98,7 @@ apt-get clean || true
   echo "根文件系统: $(df -Th / | tail -1)"
   echo "swap: $(swapon --show --noheadings 2>/dev/null | tr '\n' ' ')"
   echo "显卡: $(lspci 2>/dev/null | grep -Ei 'vga|3d' | head -2 | tr '\n' '; ')"
-  echo "已装: $(command -v google-chrome >/dev/null && echo chrome) $(command -v dsh >/dev/null && echo dsh) $(command -v waydroid >/dev/null && echo waydroid) $(command -v wine >/dev/null && echo wine) $(command -v libreoffice >/dev/null && echo libreoffice)"
+  echo "已装: $(command -v google-chrome >/dev/null && echo chrome) $(command -v dsh >/dev/null && echo dsh) $(command -v waydroid >/dev/null && echo waydroid) $(command -v wine >/dev/null && echo wine) $(command -v weave >/dev/null && echo weave)"
 } 2>/dev/null
 
 log "done"

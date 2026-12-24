@@ -130,6 +130,20 @@ Categories=Network;
 EOF
   log "生成启动器: $name → $url"
 done
+# config.yaml 缺省时保底预置（Graphite：Rust 2D 设计，官方桌面版未发布以 PWA 预装）
+if ! grep -q 'graphite.art' "$APPS_DIR"/pwa-*.desktop 2>/dev/null; then
+  cat > "$APPS_DIR/pwa-graphite.desktop" <<'EOF'
+[Desktop Entry]
+Version=1.0
+Type=Application
+Name=Graphite
+Comment=Rust 2D 设计（olp-kit 预装 PWA）
+Exec=/usr/local/bin/olp-chrome --app=https://graphite.art --class=PwaGraphite
+Terminal=false
+Categories=Graphics;
+EOF
+  log "生成启动器: Graphite → https://graphite.art"
+fi
 
 # while 在子 shell 里跑，count 不回传；无妨——重新数一遍做日志
 n=$(grep -l 'olp-kit 生成' "$APPS_DIR"/pwa-*.desktop 2>/dev/null | wc -l | tr -d ' ')

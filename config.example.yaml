@@ -39,8 +39,11 @@ pwa:
     url: https://docs.qq.com
   - name: Google Docs
     url: https://docs.google.com
+  - name: Graphite
+    url: https://graphite.art   # Rust 2D 设计（28k★）；桌面版官方未发布，PWA 即用
 
-office: libreoffice          # libreoffice（已拍板默认）
+office: weave              # weave = Weave-Office（Rust 全套办公，已拍板；LibreOffice 已剔除）
+                           # 应急装回：sudo apt install -y libreoffice
 
 android: waydroid            # waydroid（已拍板，仅此方案）
 

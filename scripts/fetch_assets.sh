@@ -75,6 +75,32 @@ fetch_repo vinceliuice/WhiteSur-gtk-theme whitesur-gtk && ok "WhiteSur GTK 主�
 fetch_repo vinceliuice/WhiteSur-icon-theme whitesur-icons && ok "WhiteSur 图标" || fail "WhiteSur 图标"
 fetch_repo vinceliuice/WhiteSur-cursors whitesur-cursors && ok "WhiteSur 光标" || fail "WhiteSur 光标"
 
+# ---------- 6.5 Wine 12（WineHQ 官方 APT 仓库离线包，解析 Packages 索引取最新 devel） ----------
+WINE_DIR="$A/wine"
+mkdir -p "$WINE_DIR"
+if [ ! -s "$WINE_DIR/.done" ]; then
+  PKGS=$(curl -fsSL --max-time 60 "https://dl.winehq.org/wine-builds/ubuntu/dists/noble/main/binary-amd64/Packages" 2>/dev/null)
+  if [ -n "$PKGS" ]; then
+    # 从 Packages 索引抓最新 wine-devel 系列文件名（i386 包在 i386 目录，此处只取 amd64 可装的；
+    # wine-devel-i386 从 i386 目录单独抓）
+    for pkg in winehq-devel wine-devel wine-devel-amd64; do
+      FN=$(printf '%s' "$PKGS" | awk -v p="^Package: $pkg\$" '
+        $0 ~ p {inf=1} inf && /^Filename:/ {sub(/^Filename: /,""); print; exit}')
+      [ -n "$FN" ] || continue
+      URL="https://dl.winehq.org/wine-builds/ubuntu/$FN"
+      curl -fL --retry 2 --max-time 600 -o "$WINE_DIR/$(basename "$FN")" "$URL" 2>/dev/null && \
+        log "✅ Wine $(basename "$FN")" || log "❌ Wine $(basename "$FN")"
+    done
+    # i386 包
+    PKGS32=$(curl -fsSL --max-time 60 "https://dl.winehq.org/wine-builds/ubuntu/dists/noble/main/binary-i386/Packages" 2>/dev/null)
+    FN=$(printf '%s' "$PKGS32" | awk '/^Package: wine-devel-i386$/{inf=1} inf && /^Filename:/{sub(/^Filename: /,""); print; exit}')
+    [ -n "$FN" ] && curl -fL --retry 2 --max-time 600 -o "$WINE_DIR/$(basename "$FN")" \
+      "https://dl.winehq.org/wine-builds/ubuntu/$FN" 2>/dev/null && log "✅ Wine wine-devel-i386"
+    [ -n "$(ls "$WINE_DIR"/*.deb 2>/dev/null)" ] && touch "$WINE_DIR/.done"
+  fi
+fi
+[ -s "$WINE_DIR/.done" ] && ok "Wine 12 devel 离线包就绪 ($(du -sh "$WINE_DIR" | awk '{print $1}'))" || log "注: Wine 离线包未抓全 → 首启用 WineHQ 源在线装"
+
 # ---------- 7. Node 24（npmmirror，实测可达） ----------
 NODE="$A/dsh/node-v24.22.3-linux-x64.tar.xz"
 if [ ! -s "$NODE" ]; then

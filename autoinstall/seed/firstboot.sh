@@ -69,7 +69,7 @@ run 30-proxy.sh        # 梯子客户端（Clash Verge Rev / v2rayA）+ 订阅
 run 40-pwa.sh          # Chrome + PWA 桌面启动器
 run 50-wine.sh         # wine + winetricks
 run 60-android.sh      # Waydroid
-run 70-office.sh       # LibreOffice 中文
+run 70-office.sh       # Weave-Office 办公套件（Rust，已剔除 LibreOffice）
 run 80-dsh.sh          # 桌面版 DeepSeek Harness
 run 99-tune.sh         # ZRAM/trim/自启精简 + 完成通知
 
@@ -82,7 +82,7 @@ done
 MISS=""
 command -v google-chrome >/dev/null 2>&1 || [ -x /usr/bin/google-chrome ] || MISS="$MISS chrome"
 command -v dsh >/dev/null 2>&1 || MISS="$MISS dsh"
-command -v libreoffice >/dev/null 2>&1 || MISS="$MISS libreoffice"
+command -v weave >/dev/null 2>&1 || MISS="$MISS weave-office"
 command -v wine >/dev/null 2>&1 || MISS="$MISS wine"
 command -v waydroid >/dev/null 2>&1 || MISS="$MISS waydroid"
 [ -f /usr/share/applications/dsh-desktop.desktop ] || MISS="$MISS dsh菜单"
