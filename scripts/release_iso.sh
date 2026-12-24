@@ -7,7 +7,7 @@ AUTH=$(printf 'x-access-token:%s' "$TOKEN" | base64 | tr -d '\n')
 REPO="Lemu777/revive-kit"
 ISO="build/olp-ubuntu-24.04-autoinstall.iso"
 TAG="v0.1.0"
-MAXPART=$((1900 * 1024 * 1024))   # 1.9GB < Release 单资产 2GB 限制
+MAXPART=$((400 * 1024 * 1024))    # 400MB：单卷 ~7min，稳定落在连接窗口内
 
 log() { echo "[release] $*" >&2; }
 

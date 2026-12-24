@@ -83,8 +83,9 @@ log "预取离线资产（已缓存的跳过）…"
 bash "$ROOT/scripts/fetch_assets.sh" 2>/dev/null | grep -E '✅|❌' || true
 if [ -d "$ROOT/assets" ]; then
   mkdir -p "$SEED/olp/assets"
-  cp -R -p "$ROOT/assets/chrome" "$ROOT/assets/proxy" "$ROOT/assets/waydroid" \
-         "$ROOT/assets/themes" "$ROOT/assets/dsh" "$SEED/olp/assets/" 2>/dev/null || true
+  for d in chrome proxy waydroid themes dsh wine office; do
+    [ -d "$ROOT/assets/$d" ] && cp -R -p "$ROOT/assets/$d" "$SEED/olp/assets/" 2>/dev/null || true
+  done
   cp "$ROOT/assets/manifest.txt" "$SEED/olp/assets/" 2>/dev/null || true
   ASSET_MB=$(du -sm "$SEED/olp/assets" 2>/dev/null | awk '{print $1}')
   log "离线资产已打入 ISO: ${ASSET_MB:-0}MB"

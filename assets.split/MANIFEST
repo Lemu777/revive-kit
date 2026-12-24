@@ -4,6 +4,15 @@ chunk|./dsh/dsh-global.tar.gz|/Users/lemuwang/Documents/deepseek-harness/default
 chunk|./dsh/dsh-global.tar.gz|/Users/lemuwang/Documents/deepseek-harness/default-workspace/olp-kit/assets.split/f-047f8167361cfa2b5fdf94d99b4ea5b4.part-02|f-047f8167361cfa2b5fdf94d99b4ea5b4.part-02
 [split] chunked: ./dsh/dsh-global.tar.gz (199895434 bytes → 3 卷)
 single|./dsh/node-v24.22.3-linux-x64.tar.xz|/Users/lemuwang/Documents/deepseek-harness/default-workspace/olp-kit/assets.split/./dsh/node-v24.22.3-linux-x64.tar.xz
+chunk|./wine/wine-devel-amd64_12.0~rc3~noble-1_amd64.deb|/Users/lemuwang/Documents/deepseek-harness/default-workspace/olp-kit/assets.split/f-908579170aed51fe31dc887bd5293a3b.part-00|f-908579170aed51fe31dc887bd5293a3b.part-00
+chunk|./wine/wine-devel-amd64_12.0~rc3~noble-1_amd64.deb|/Users/lemuwang/Documents/deepseek-harness/default-workspace/olp-kit/assets.split/f-908579170aed51fe31dc887bd5293a3b.part-01|f-908579170aed51fe31dc887bd5293a3b.part-01
+[split] chunked: ./wine/wine-devel-amd64_12.0~rc3~noble-1_amd64.deb (147514734 bytes → 2 卷)
+chunk|./wine/wine-devel-i386_12.0~rc3~noble-1_i386.deb|/Users/lemuwang/Documents/deepseek-harness/default-workspace/olp-kit/assets.split/f-ec217c0501ecce854def20b613042b48.part-00|f-ec217c0501ecce854def20b613042b48.part-00
+chunk|./wine/wine-devel-i386_12.0~rc3~noble-1_i386.deb|/Users/lemuwang/Documents/deepseek-harness/default-workspace/olp-kit/assets.split/f-ec217c0501ecce854def20b613042b48.part-01|f-ec217c0501ecce854def20b613042b48.part-01
+[split] chunked: ./wine/wine-devel-i386_12.0~rc3~noble-1_i386.deb (144367424 bytes → 2 卷)
+single|./wine/winehq-devel_12.0~rc3~noble-1_amd64.deb|/Users/lemuwang/Documents/deepseek-harness/default-workspace/olp-kit/assets.split/./wine/winehq-devel_12.0~rc3~noble-1_amd64.deb
+single|./wine/wine-devel_12.0~rc3~noble-1_amd64.deb|/Users/lemuwang/Documents/deepseek-harness/default-workspace/olp-kit/assets.split/./wine/wine-devel_12.0~rc3~noble-1_amd64.deb
+single|./wine/.done|/Users/lemuwang/Documents/deepseek-harness/default-workspace/olp-kit/assets.split/./wine/.done
 single|./waydroid/waydroid_all.deb|/Users/lemuwang/Documents/deepseek-harness/default-workspace/olp-kit/assets.split/./waydroid/waydroid_all.deb
 chunk|./chrome/google-chrome-stable_current_amd64.deb|/Users/lemuwang/Documents/deepseek-harness/default-workspace/olp-kit/assets.split/f-8964ec3672256d15bf228aa7f86f9fb1.part-00|f-8964ec3672256d15bf228aa7f86f9fb1.part-00
 chunk|./chrome/google-chrome-stable_current_amd64.deb|/Users/lemuwang/Documents/deepseek-harness/default-workspace/olp-kit/assets.split/f-8964ec3672256d15bf228aa7f86f9fb1.part-01|f-8964ec3672256d15bf228aa7f86f9fb1.part-01
